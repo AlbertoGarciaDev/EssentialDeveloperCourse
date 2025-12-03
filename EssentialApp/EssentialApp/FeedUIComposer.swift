@@ -10,13 +10,14 @@ import Combine
 import EssentialFeed
 import EssentialFeediOS
 
+@MainActor
 public enum FeedUIComposer {
     private typealias FeedPresentationAdapter = LoadResourcePresentationAdapter<Paginated<FeedImage>, FeedViewAdapter>
     
     public static func feedComposeWith(
-        feedLoader: @escaping () -> AnyPublisher<Paginated<FeedImage>, Error>,
-        imageLoader: @escaping (URL) -> FeedImageDataLoader.Publisher,
-        selection: @escaping (FeedImage) -> Void = { _ in }
+        feedLoader: @MainActor @escaping () -> AnyPublisher<Paginated<FeedImage>, Error>,
+        imageLoader: @MainActor @escaping (URL) -> FeedImageDataLoader.Publisher,
+        selection: @MainActor @escaping (FeedImage) -> Void = { _ in }
     ) -> ListViewController {
         let presentationAdapter = FeedPresentationAdapter(loader: feedLoader)
         
