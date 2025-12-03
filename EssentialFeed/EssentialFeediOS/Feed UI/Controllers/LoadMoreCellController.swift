@@ -28,9 +28,11 @@ public class LoadMoreCellController: NSObject, UITableViewDataSource, UITableVie
     
     public func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
         offsetObserver = tableView.observe(\.contentOffset, options: .new, changeHandler: { [weak self] tableView, _ in
-            guard tableView.isDragging else { return }
-            
-            self?.reloadIfNeeded()
+            MainActor.assumeIsolated {
+                guard tableView.isDragging else { return }
+                
+                self?.reloadIfNeeded()
+            }
         })
         
         reloadIfNeeded()
