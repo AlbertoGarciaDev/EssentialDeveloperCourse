@@ -11,6 +11,7 @@ import EssentialApp
 import EssentialFeed
 import EssentialFeediOS
 
+@MainActor
 final class CommentsUIIntegrationTests: XCTestCase {
     
     func test_commentsView_hasTitle() {

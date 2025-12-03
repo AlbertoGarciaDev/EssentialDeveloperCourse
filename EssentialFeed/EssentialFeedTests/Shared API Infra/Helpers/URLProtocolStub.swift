@@ -6,33 +6,41 @@
 //
 
 import Foundation
+import Synchronization
 
 class URLProtocolStub: URLProtocol {
-    private static var _stub: Stub?
-    private static var stub: Stub? {
-        get { return queue.sync { _stub }}
-        set { queue.sync { _stub = newValue }}
-    }
-    
-    private static let queue = DispatchQueue(label: "URLProtocol.queue")
-    
     private struct Stub {
         let data: Data?
         let response: URLResponse?
         let error: Error?
-        let requestObserver: ((URLRequest) -> Void)?
+        let shouldComplete: Bool
+        let onStartLoading: @MainActor (URLRequest) -> Void
     }
     
+    private static let stub = Mutex<Stub?>(nil)
+
     static func stub(data: Data?, response: URLResponse?, error: Error?) {
-        stub = Stub(data: data, response: response, error: error, requestObserver: nil)
+        stub.withLock { stub in
+            stub = Stub(data: data, response: response, error: error, shouldComplete: true, onStartLoading: { _ in })
+        }
     }
     
-    static func observeRequests(observer: @escaping (URLRequest) -> Void) {
-        stub = Stub(data: nil, response: nil, error: nil, requestObserver: observer)
+    static func observeRequests(observer: @MainActor @escaping (URLRequest) -> Void) {
+        stub.withLock { stub in
+            stub = Stub(data: Data(), response: HTTPURLResponse(), error: nil, shouldComplete: true, onStartLoading: observer)
+        }
+    }
+    
+    static func onStartLoading(observer: @MainActor @escaping () -> Void) {
+        stub.withLock { stub in
+            stub = Stub(data: nil, response: nil, error: nil, shouldComplete: false, onStartLoading: { _ in observer() })
+        }
     }
     
     static func removeStub() {
-        stub = nil
+        stub.withLock { stub in
+            stub = nil
+        }
     }
     
     override class func canInit(with request: URLRequest) -> Bool {
@@ -44,7 +52,11 @@ class URLProtocolStub: URLProtocol {
     }
     
     override func startLoading() {
-        guard let stub = URLProtocolStub.stub else { return }
+        guard let stub = URLProtocolStub.stub.withLock({ $0 }) else { return }
+        
+        Task { @MainActor [request] in
+            stub.onStartLoading(request)
+        }
         
         if let data = stub.data {
             client?.urlProtocol(self, didLoad: data)
@@ -56,11 +68,9 @@ class URLProtocolStub: URLProtocol {
         
         if let error = stub.error {
             client?.urlProtocol(self, didFailWithError: error)
-        } else {
+        } else if stub.shouldComplete {
             client?.urlProtocolDidFinishLoading(self)
         }
-        
-        stub.requestObserver?(request)
     }
     
     override func stopLoading() {}

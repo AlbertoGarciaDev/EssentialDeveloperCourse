@@ -9,6 +9,7 @@ import XCTest
 import EssentialFeediOS
 @testable import EssentialFeed
 
+@MainActor
 final class ImageCommentsSnapshotTests: XCTestCase {
     
     func test_listWithComments() {

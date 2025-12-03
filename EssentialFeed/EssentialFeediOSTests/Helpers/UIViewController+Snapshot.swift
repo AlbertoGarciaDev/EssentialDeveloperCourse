@@ -9,7 +9,7 @@ import UIKit
 
 extension UIViewController {
     func snapshot(for configuration: SnapshotConfiguration) -> UIImage {
-        SnapshotWindow(configuration: configuration, root: self).snapshot()
+        return SnapshotWindow(configuration: configuration, root: self).snapshot()
     }
 }
 
@@ -20,7 +20,7 @@ struct SnapshotConfiguration {
     let traitCollection: UITraitCollection
     
     static func iPhone(style: UIUserInterfaceStyle, contentSize: UIContentSizeCategory = .medium) -> SnapshotConfiguration {
-        SnapshotConfiguration(
+        return SnapshotConfiguration(
             size: CGSize(width: 390, height: 844),
             safeAreaInsets: UIEdgeInsets(top: 47, left: 0, bottom: 34, right: 0),
             layoutMargins: UIEdgeInsets(top: 55, left: 8, bottom: 42, right: 8),
@@ -41,20 +41,22 @@ struct SnapshotConfiguration {
 
 private final class SnapshotWindow: UIWindow {
     private var configuration: SnapshotConfiguration = .iPhone(style: .light)
-
+    
     convenience init(configuration: SnapshotConfiguration, root: UIViewController) {
-        self.init(frame: CGRect(origin: .zero, size: configuration.size))
+        let dummyScene = (UIWindowScene.self as NSObject.Type).init() as! UIWindowScene
+        self.init(windowScene: dummyScene)
+        self.frame = CGRect(origin: .zero, size: configuration.size)
         self.configuration = configuration
         self.layoutMargins = configuration.layoutMargins
         self.rootViewController = root
         self.isHidden = false
         root.view.layoutMargins = configuration.layoutMargins
     }
-
+    
     override var safeAreaInsets: UIEdgeInsets {
         configuration.safeAreaInsets
     }
-
+    
     override var traitCollection: UITraitCollection {
         configuration.traitCollection
     }
