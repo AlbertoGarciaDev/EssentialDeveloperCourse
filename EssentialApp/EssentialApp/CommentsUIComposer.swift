@@ -10,6 +10,7 @@ import Combine
 import EssentialFeed
 import EssentialFeediOS
 
+@MainActor
 public enum CommentsUIComposer {
     private typealias CommentsPresentationAdapter = LoadResourcePresentationAdapter<[ImageComment], CommentsViewAdapter>
     
@@ -39,6 +40,7 @@ public enum CommentsUIComposer {
     }
 }
 
+@MainActor
 final class CommentsViewAdapter: ResourceView {
     private weak var controller: ListViewController?
     

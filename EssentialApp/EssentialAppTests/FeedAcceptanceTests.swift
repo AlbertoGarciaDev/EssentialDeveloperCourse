@@ -10,6 +10,7 @@ import EssentialFeed
 import EssentialFeediOS
 @testable import EssentialApp
 
+@MainActor
 class FeedAcceptanceTests: XCTestCase {
     
     func test_onLaunch_displaysRemoteFeedWhenCustomerHasConnectivity() throws {
@@ -40,14 +41,14 @@ class FeedAcceptanceTests: XCTestCase {
     func test_onLaunch_displaysCachedRemoteFeedWhenCustomerHasNoConnectivity() throws {
         let sharedStore = try CoreDataFeedStore.empty
         
-        let onlineFeed = launch(httpClient: .online(response), store: sharedStore)
+        let onlineFeed = try launch(httpClient: .online(response), store: sharedStore)
         onlineFeed.simulateFeedImageViewVisible(at: 0)
         onlineFeed.simulateFeedImageViewVisible(at: 1)
         
         onlineFeed.simulateLoadMoreFeedAction()
         onlineFeed.simulateFeedImageViewVisible(at: 2)
         
-        let offlineFeed = launch(httpClient: .offline, store: sharedStore)
+        let offlineFeed = try launch(httpClient: .offline, store: sharedStore)
         
         XCTAssertEqual(offlineFeed.numberOfRenderedFeedImageViews(), 3)
         XCTAssertEqual(offlineFeed.renderedFeedImageData(at: 0), makeImageData0())
@@ -89,9 +90,11 @@ class FeedAcceptanceTests: XCTestCase {
     private func launch(
         httpClient: HTTPClientStub = .offline,
         store: CoreDataFeedStore
-    ) -> ListViewController {
+    ) throws -> ListViewController {
         let sut = SceneDelegate(httpClient: httpClient, store: store)
-        sut.window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 1))
+        let dummyScene = try XCTUnwrap((UIWindowScene.self as NSObject.Type).init() as? UIWindowScene)
+        sut.window = UIWindow(windowScene: dummyScene)
+        sut.window?.frame = CGRect(x: 0, y: 0, width: 390, height: 1)
         sut.configureWindow()
         
         let nav = sut.window?.rootViewController as? UINavigationController
@@ -184,6 +187,7 @@ class FeedAcceptanceTests: XCTestCase {
     }
 }
 
+@MainActor
 extension CoreDataFeedStore {
     static var empty: CoreDataFeedStore {
         get throws {

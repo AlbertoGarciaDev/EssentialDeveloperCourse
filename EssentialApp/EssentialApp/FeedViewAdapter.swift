@@ -9,6 +9,7 @@ import UIKit
 import EssentialFeed
 import EssentialFeediOS
 
+@MainActor
 final class FeedViewAdapter: ResourceView {
     private let currentFeed: [FeedImage: CellController]
     private weak var controller: ListViewController?

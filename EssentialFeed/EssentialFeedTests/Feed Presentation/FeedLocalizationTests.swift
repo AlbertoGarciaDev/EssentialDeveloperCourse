@@ -8,6 +8,7 @@
 import XCTest
 @testable import EssentialFeed
 
+@MainActor
 final class FeedLoacalizationTests: XCTestCase {
     
     func test_localizedStrings_haveKeysAndValuesForAllSupportedLocalizations() {

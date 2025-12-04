@@ -10,6 +10,8 @@ import EssentialFeed
 import EssentialFeediOS
 
 extension FeedUIIntegrationTests {
+    
+    @MainActor
     class LoaderSpy {
         // MARK: - FeedLoader
         private var feedRequests = [PassthroughSubject<Paginated<FeedImage>, Error>]()
