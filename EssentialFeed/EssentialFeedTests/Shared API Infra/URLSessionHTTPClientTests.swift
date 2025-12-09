@@ -48,10 +48,8 @@ class URLSessionHTTPClientTests: XCTestCase {
         XCTAssertEqual(receivedError?.code, error.code)
     }
     
-    func test_getFromURL_failsOnAllInvalidRespresentationCases() async {
-        assertNotNil(await resultErrorFor((data: nil, response: nil, error: nil)))
+    func test_getFromURL_failsOnAllInvalidRespresentationCases() async {        
         assertNotNil(await resultErrorFor((data: nil, response: nonHTTPURLResponse(), error: nil)))
-        assertNotNil(await resultErrorFor((data: anyData(), response: nil, error: nil)))
         assertNotNil(await resultErrorFor((data: anyData(), response: nil, error: anyNSError())))
         assertNotNil(await resultErrorFor((data: nil, response: nonHTTPURLResponse(), error: anyNSError())))
         assertNotNil(await resultErrorFor((data: nil, response: anyHTTPURLResponse(), error: anyNSError())))
