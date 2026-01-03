@@ -55,7 +55,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private lazy var navigationController = UINavigationController(
         rootViewController: FeedUIComposer.feedComposeWith(
             feedLoader: makeRemoteFeedLoaderWithLocalFallback,
-            imageLoader: makeLocalImageLoaderWithRemoteFallback,
+            imageLoader: loadLocalImageWithRemoteFallback,
             selection: showComments))
     
     convenience init(httpClient: HTTPClient, store: FeedStore & FeedImageDataStore & StoreScheduler & Sendable) {
@@ -167,22 +167,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             try? localImageLoader.save(data, for: url)
         }
         return imageData
-    }
-    
-    private func makeLocalImageLoaderWithRemoteFallback(url: URL) -> FeedImageDataLoader.Publisher {
-        return Deferred {
-            Future { completion in
-                Task.immediate {
-                    do {
-                        let image = try await self.loadLocalImageWithRemoteFallback(url: url)
-                        completion(.success(image))
-                    } catch {
-                        completion(.failure(error))
-                    }
-                }
-            }
-        }
-        .eraseToAnyPublisher()
     }
 }
 

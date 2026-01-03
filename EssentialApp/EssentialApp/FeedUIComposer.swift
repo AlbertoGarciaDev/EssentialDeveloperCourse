@@ -11,12 +11,14 @@ import EssentialFeed
 import EssentialFeediOS
 
 @MainActor
-public enum FeedUIComposer {
+public final class FeedUIComposer {
+    private init() {}
+    
     private typealias FeedPresentationAdapter = LoadResourcePresentationAdapter<Paginated<FeedImage>, FeedViewAdapter>
     
     public static func feedComposeWith(
         feedLoader: @MainActor @escaping () -> AnyPublisher<Paginated<FeedImage>, Error>,
-        imageLoader: @MainActor @escaping (URL) -> FeedImageDataLoader.Publisher,
+        imageLoader: @MainActor @escaping (URL) async throws -> Data,
         selection: @MainActor @escaping (FeedImage) -> Void = { _ in }
     ) -> ListViewController {
         let presentationAdapter = FeedPresentationAdapter(loader: feedLoader)
